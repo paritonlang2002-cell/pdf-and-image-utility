@@ -1,0 +1,751 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF & Image Utility Suite</title>
+<style>
+:root {
+    --background: #f3f6fa;
+    --surface: #ffffff;
+    --text: #172638;
+    --muted: #718096;
+    --primary: #2563eb;
+    --border: #dce4ee;
+    --success: #16865c;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    padding: 28px 16px;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    max-width: 760px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+header h1 {
+    font-size: clamp(24px, 5vw, 32px);
+    margin-bottom: 8px;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.privacy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 12px;
+    color: var(--success);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.panel h2 {
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.upload {
+    display: block;
+    padding: 30px 16px;
+    border: 2px dashed #a9bdd4;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    background: #f8fbff;
+}
+
+.upload:hover {
+    border-color: var(--primary);
+    background: #f0f6ff;
+}
+
+.upload strong {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.upload span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.upload input {
+    display: none;
+}
+
+.file-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: #f5f8fc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.file-item img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #e3eaf2;
+}
+
+.file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-info strong {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.file-info span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.remove {
+    border: 0;
+    background: transparent;
+    color: #d34a4a;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 5px;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+select, input[type="number"], input[type="range"] {
+    width: 100%;
+}
+
+select, input[type="number"] {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+}
+
+.quality-value {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+button, .download {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    background: var(--primary);
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+
+button:hover, .download:hover {
+    background: #174fc5;
+}
+
+button.secondary {
+    background: #e8eef6;
+    color: var(--text);
+}
+
+button.secondary:hover {
+    background: #dce5f0;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.result {
+    display: none;
+    margin-top: 16px;
+    padding: 13px;
+    border-radius: 9px;
+    background: #eaf8f1;
+    color: var(--success);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.result a {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 14px;
+}
+
+@media (max-width: 520px) {
+    .controls {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    .actions button {
+        flex: 1;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>PDF & Image Utility Suite</h1>
+        <p>Convert, resize and compress images or combine them into a PDF.</p>
+        <div class="privacy">🔒 Your files never leave your device</div>
+    </header>
+
+    <section class="panel">
+        <h2>1. Select Images</h2>
+
+        <label class="upload" for="fileInput">
+            <strong>＋ Add Images</strong>
+            <span>Choose JPG, PNG or WebP files</span>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple>
+        </label>
+
+        <div class="file-list" id="fileList"></div>
+    </section>
+
+    <section class="panel">
+        <h2>2. Processing Options</h2>
+
+        <div class="controls">
+            <div class="field">
+                <label for="operation">Operation</label>
+                <select id="operation">
+                    <option value="pdf">Combine into PDF</option>
+                    <option value="resize">Resize Images</option>
+                    <option value="convert">Convert Format</option>
+                    <option value="compress">Compress Images</option>
+                </select>
+            </div>
+
+            <div class="field" id="formatField">
+                <label for="format">Output Format</label>
+                <select id="format">
+                    <option value="image/jpeg">JPG</option>
+                    <option value="image/png">PNG</option>
+                    <option value="image/webp">WebP</option>
+                </select>
+            </div>
+
+            <div class="field" id="widthField">
+                <label for="width">Maximum Width (px)</label>
+                <input type="number" id="width" min="1" max="10000" value="1200">
+            </div>
+
+            <div class="field" id="heightField">
+                <label for="height">Maximum Height (px)</label>
+                <input type="number" id="height" min="1" max="10000" value="1200">
+            </div>
+
+            <div class="field" id="qualityField">
+                <label for="quality">Image Quality</label>
+                <input type="range" id="quality" min="10" max="100" value="80">
+                <div class="quality-value" id="qualityValue">80%</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="processButton">Process Files</button>
+            <button class="secondary" id="clearButton">Clear All</button>
+        </div>
+
+        <div class="result" id="result"></div>
+        <p class="note">Processing happens locally in your browser. Resizing preserves the original aspect ratio. PDF output uses A4 pages.</p>
+    </section>
+</div>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const fileList = document.getElementById("fileList");
+const operation = document.getElementById("operation");
+const format = document.getElementById("format");
+const widthInput = document.getElementById("width");
+const heightInput = document.getElementById("height");
+const quality = document.getElementById("quality");
+const qualityValue = document.getElementById("qualityValue");
+const result = document.getElementById("result");
+const processButton = document.getElementById("processButton");
+
+let files = [];
+let previewUrls = [];
+
+fileInput.addEventListener("change", function() {
+    const selected = Array.from(fileInput.files);
+
+    selected.forEach(function(file) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            return;
+        }
+
+        if (files.some(function(item) {
+            return item.name === file.name &&
+                item.size === file.size &&
+                item.lastModified === file.lastModified;
+        })) {
+            return;
+        }
+
+        files.push(file);
+    });
+
+    fileInput.value = "";
+    renderFiles();
+    hideResult();
+});
+
+function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+function renderFiles() {
+    previewUrls.forEach(URL.revokeObjectURL);
+    previewUrls = [];
+    fileList.innerHTML = "";
+
+    files.forEach(function(file, index) {
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
+
+        const item = document.createElement("div");
+        item.className = "file-item";
+
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "";
+
+        const info = document.createElement("div");
+        info.className = "file-info";
+
+        const name = document.createElement("strong");
+        name.textContent = file.name;
+
+        const size = document.createElement("span");
+        size.textContent = formatSize(file.size);
+
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove " + file.name);
+
+        remove.addEventListener("click", function() {
+            files.splice(index, 1);
+            renderFiles();
+            hideResult();
+        });
+
+        info.appendChild(name);
+        info.appendChild(size);
+        item.appendChild(img);
+        item.appendChild(info);
+        item.appendChild(remove);
+        fileList.appendChild(item);
+    });
+}
+
+function updateOptions() {
+    const value = operation.value;
+
+    document.getElementById("formatField").style.display =
+        value === "convert" ? "block" : "none";
+
+    document.getElementById("widthField").style.display =
+        value === "resize" ? "block" : "none";
+
+    document.getElementById("heightField").style.display =
+        value === "resize" ? "block" : "none";
+
+    document.getElementById("qualityField").style.display =
+        value === "compress" || value === "resize" || value === "convert"
+            ? "block" : "none";
+}
+
+operation.addEventListener("change", updateOptions);
+
+quality.addEventListener("input", function() {
+    qualityValue.textContent = quality.value + "%";
+});
+
+function hideResult() {
+    result.style.display = "none";
+    result.innerHTML = "";
+}
+
+function loadImage(file) {
+    return new Promise(function(resolve, reject) {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.onload = function() {
+            URL.revokeObjectURL(url);
+            resolve(image);
+        };
+
+        image.onerror = function() {
+            URL.revokeObjectURL(url);
+            reject(new Error("Could not read " + file.name));
+        };
+
+        image.src = url;
+    });
+}
+
+function canvasBlob(canvas, type, qualityValue) {
+    return new Promise(function(resolve, reject) {
+        canvas.toBlob(function(blob) {
+            if (blob) {
+                resolve(blob);
+            } else {
+                reject(new Error("Image export failed."));
+            }
+        }, type, qualityValue);
+    });
+}
+
+async function processImage(file) {
+    const image = await loadImage(file);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    let targetWidth = image.width;
+    let targetHeight = image.height;
+
+    if (operation.value === "resize") {
+        const maxWidth = Number(widthInput.value);
+        const maxHeight = Number(heightInput.value);
+
+        if (!Number.isFinite(maxWidth) || !Number.isFinite(maxHeight) ||
+            maxWidth < 1 || maxHeight < 1) {
+            throw new Error("Enter valid image dimensions.");
+        }
+
+        const scale = Math.min(
+            1,
+            maxWidth / image.width,
+            maxHeight / image.height
+        );
+
+        targetWidth = Math.max(1, Math.round(image.width * scale));
+        targetHeight = Math.max(1, Math.round(image.height * scale));
+    }
+
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+
+    const outputFormat = operation.value === "convert"
+        ? format.value
+        : operation.value === "compress"
+            ? "image/jpeg"
+            : "image/png";
+
+    if (outputFormat === "image/jpeg") {
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, targetWidth, targetHeight);
+    }
+
+    context.drawImage(image, 0, 0, targetWidth, targetHeight);
+
+    const blob = await canvasBlob(
+        canvas,
+        outputFormat,
+        Number(quality.value) / 100
+    );
+
+    return {
+        blob: blob,
+        name: file.name.replace(/\.[^.]+$/, "") +
+            "." + (outputFormat === "image/jpeg" ? "jpg" :
+            outputFormat === "image/png" ? "png" : "webp")
+    };
+}
+
+function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = name;
+    link.click();
+
+    setTimeout(function() {
+        URL.revokeObjectURL(url);
+    }, 1000);
+}
+
+function escapePDFText(value) {
+    return value.replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+}
+
+async function createPDF() {
+    const encoder = new TextEncoder();
+    const objects = [];
+    const pageIds = [];
+
+    function addObject(content) {
+        objects.push(content);
+        return objects.length;
+    }
+
+    const catalogId = addObject("");
+    const pagesId = addObject("");
+
+    const pageWidth = 595.28;
+    const pageHeight = 841.89;
+
+    for (let i = 0; i < files.length; i++) {
+        const image = await loadImage(files[i]);
+        const canvas = document.createElement("canvas");
+
+        canvas.width = image.width;
+        canvas.height = image.height;
+
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0);
+
+        const jpegBlob = await canvasBlob(canvas, "image/jpeg", 0.88);
+        const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+
+        const scale = Math.min(
+            pageWidth / image.width,
+            pageHeight / image.height
+        );
+
+        const drawWidth = image.width * scale;
+        const drawHeight = image.height * scale;
+        const x = (pageWidth - drawWidth) / 2;
+        const y = (pageHeight - drawHeight) / 2;
+
+        const imageId = addObject({
+            binary: jpegBytes,
+            prefix: "<< /Type /XObject /Subtype /Image /Width " +
+                image.width + " /Height " + image.height +
+                " /ColorSpace /DeviceRGB /BitsPerComponent 8 " +
+                "/Filter /DCTDecode /Length " + jpegBytes.length + " >>"
+        });
+
+        const imageName = "Im" + i;
+        const content = "q\n" + drawWidth.toFixed(2) + " 0 0 " +
+            drawHeight.toFixed(2) + " " + x.toFixed(2) + " " +
+            y.toFixed(2) + " cm\n/" + imageName + " Do\nQ";
+
+        const contentBytes = encoder.encode(content);
+
+        const contentId = addObject({
+            binary: contentBytes,
+            prefix: "<< /Length " + contentBytes.length + " >>"
+        });
+
+        const pageId = addObject(
+            "<< /Type /Page /Parent " + pagesId +
+            " 0 R /MediaBox [0 0 " + pageWidth + " " + pageHeight +
+            "] /Resources << /XObject << /" + imageName + " " +
+            imageId + " 0 R >> >> /Contents " + contentId + " 0 R >>"
+        );
+
+        pageIds.push(pageId);
+    }
+
+    objects[catalogId - 1] =
+        "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
+
+    objects[pagesId - 1] =
+        "<< /Type /Pages /Kids [" +
+        pageIds.map(function(id) {
+            return id + " 0 R";
+        }).join(" ") +
+        "] /Count " + pageIds.length + " >>";
+
+    const chunks = [encoder.encode("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")];
+    const offsets = [0];
+    let position = chunks[0].length;
+
+    for (let i = 0; i < objects.length; i++) {
+        offsets.push(position);
+
+        const objectStart = encoder.encode((i + 1) + " 0 obj\n");
+        chunks.push(objectStart);
+        position += objectStart.length;
+
+        if (objects[i] && objects[i].binary) {
+            const prefix = encoder.encode(objects[i].prefix + "\nstream\n");
+            const suffix = encoder.encode("\nendstream\nendobj\n");
+
+            chunks.push(prefix, objects[i].binary, suffix);
+            position += prefix.length + objects[i].binary.length + suffix.length;
+        } else {
+            const body = encoder.encode(objects[i] + "\nendobj\n");
+            chunks.push(body);
+            position += body.length;
+        }
+    }
+
+    const xrefPosition = position;
+    let xref = "xref\n0 " + (objects.length + 1) +
+        "\n0000000000 65535 f \n";
+
+    for (let i = 1; i < offsets.length; i++) {
+        xref += String(offsets[i]).padStart(10, "0") +
+            " 00000 n \n";
+    }
+
+    xref += "trailer\n<< /Size " + (objects.length + 1) +
+        " /Root " + catalogId + " 0 R >>\nstartxref\n" +
+        xrefPosition + "\n%%EOF";
+
+    chunks.push(encoder.encode(xref));
+
+    return new Blob(chunks, { type: "application/pdf" });
+}
+
+async function processFiles() {
+    if (files.length === 0) {
+        alert("Please add at least one image.");
+        return;
+    }
+
+    processButton.disabled = true;
+    processButton.textContent = "Processing...";
+    hideResult();
+
+    try {
+        if (operation.value === "pdf") {
+            const pdf = await createPDF();
+            downloadBlob(pdf, "combined-images.pdf");
+
+            showMessage(
+                "PDF created successfully. " +
+                files.length + " image(s) combined into one document. " +
+                "File size: " + formatSize(pdf.size)
+            );
+        } else {
+            let totalOriginal = 0;
+            let totalOutput = 0;
+
+            for (const file of files) {
+                const output = await processImage(file);
+
+                totalOriginal += file.size;
+                totalOutput += output.blob.size;
+
+                downloadBlob(output.blob, output.name);
+            }
+
+            showMessage(
+                files.length + " image(s) processed. " +
+                "Original size: " + formatSize(totalOriginal) +
+                " · Output size: " + formatSize(totalOutput)
+            );
+        }
+    } catch (error) {
+        showMessage("Error: " + error.message);
+    } finally {
+        processButton.disabled = false;
+        processButton.textContent = "Process Files";
+    }
+}
+
+function showMessage(message) {
+    result.textContent = message;
+    result.style.display = "block";
+}
+
+processButton.addEventListener("click", processFiles);
+
+document.getElementById("clearButton").addEventListener("click", function() {
+    files = [];
+    renderFiles();
+    hideResult();
+});
+
+updateOptions();
+</script>
+
+</body>
+</html>
